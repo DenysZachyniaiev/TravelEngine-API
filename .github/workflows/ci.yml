@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore TravelEngine.slnx
+
+      - name: Build
+        run: dotnet build TravelEngine.slnx --configuration Release --no-restore --warnaserror
+
+      - name: Lint
+        run: dotnet format TravelEngine.slnx --verify-no-changes --no-restore --severity warn
+
+      - name: Test
+        run: dotnet test TravelEngine.slnx --configuration Release --no-build

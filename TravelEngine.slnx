@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/TravelEngine.Api/TravelEngine.Api.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TravelEngine.Api.Tests/TravelEngine.Api.Tests.csproj" />
+  </Folder>
 </Solution>
