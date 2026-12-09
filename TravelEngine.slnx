@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/TravelEngine.Api/TravelEngine.Api.csproj" />
+    <Project Path="src/TravelEngine.Domain/TravelEngine.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/TravelEngine.Api.Tests/TravelEngine.Api.Tests.csproj" />
+    <Project Path="tests/TravelEngine.IntegrationTests/TravelEngine.IntegrationTests.csproj" />
+    <Project Path="tests/TravelEngine.UnitTests/TravelEngine.UnitTests.csproj" />
   </Folder>
 </Solution>
