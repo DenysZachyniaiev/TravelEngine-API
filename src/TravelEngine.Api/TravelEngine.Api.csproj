@@ -2,6 +2,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TravelEngine.Domain\TravelEngine.Domain.csproj" />
+    <ProjectReference Include="..\TravelEngine.Infrastructure\TravelEngine.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
   <PropertyGroup>
