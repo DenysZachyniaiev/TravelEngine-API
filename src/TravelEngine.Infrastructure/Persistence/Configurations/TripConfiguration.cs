@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TravelEngine.Domain.Entities;
+using TravelEngine.Infrastructure.Identity;
 
 namespace TravelEngine.Infrastructure.Persistence.Configurations;
 
@@ -88,5 +89,12 @@ internal sealed class TripConfiguration : IEntityTypeConfiguration<Trip>
         builder.Navigation(trip => trip.Segments)
             .HasField("_segments")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(trip => trip.UserId)
+            .HasConstraintName("fk_trips_users")
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
 }

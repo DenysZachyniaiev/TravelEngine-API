@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TravelEngine.Domain.Entities;
+using TravelEngine.Infrastructure.Identity;
 
 namespace TravelEngine.Infrastructure.Persistence.Configurations;
 
@@ -57,5 +58,12 @@ internal sealed class PlaceConfiguration : IEntityTypeConfiguration<Place>
 
         builder.HasIndex(place => place.UserId)
             .HasDatabaseName("ix_places_user_id");
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(place => place.UserId)
+            .HasConstraintName("fk_places_users")
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
 }
