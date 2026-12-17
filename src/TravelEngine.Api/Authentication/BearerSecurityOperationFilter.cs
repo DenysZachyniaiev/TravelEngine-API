@@ -10,7 +10,7 @@ internal sealed class BearerSecurityOperationFilter : IOperationFilter
     {
         var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
 
-        if (metadata.OfType<IAllowAnonymous>().Any() || !metadata.OfType<IAuthorizeData>().Any())
+        if (metadata.OfType<IAllowAnonymous>().Any())
         {
             return;
         }
