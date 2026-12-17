@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using TravelEngine.Api.Authorization;
 using TravelEngine.Infrastructure.Persistence;
 
 namespace TravelEngine.Api.Authentication;
@@ -39,6 +40,23 @@ public sealed class SessionJwtBearerEvents(TravelEngineDbContext dbContext) : Jw
             || (session.LockoutEnabled && session.LockoutEnd > new DateTimeOffset(utcNow)))
         {
             context.Fail("Invalid or inactive session.");
+            return;
         }
+
+        var role = await UserRoleLookup.GetSupportedRoleAsync(
+            dbContext, userId, context.HttpContext.RequestAborted);
+
+        if (role is null)
+        {
+            context.Fail("Invalid user role.");
+            return;
+        }
+
+        foreach (var claim in identity.FindAll(identity.RoleClaimType).ToArray())
+        {
+            identity.RemoveClaim(claim);
+        }
+
+        identity.AddClaim(new Claim(identity.RoleClaimType, role));
     }
 }
