@@ -1,12 +1,15 @@
 using DotNetEnv;
 using DotNetEnv.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using TravelEngine.Api.Authentication;
+using TravelEngine.Api.Authorization;
 using TravelEngine.Api.Endpoints;
+using TravelEngine.Api.Services;
 using TravelEngine.Infrastructure.Identity;
 using TravelEngine.Infrastructure.Persistence;
 
@@ -84,6 +87,10 @@ builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<SessionJwtBearerEvents>();
 builder.Services.AddHostedService<SessionCleanupService>();
 builder.Services.AddScoped<UserDeletionService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<CurrentUserService>();
+builder.Services.AddScoped<ResourceAccessService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -115,7 +122,36 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = "role"
         };
     });
-builder.Services.AddAuthorization();
+
+builder.Services.AddAuthorization(options =>
+{
+    var userAccessPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireRole(ApplicationRoles.User, ApplicationRoles.Admin)
+        .Build();
+
+    options.DefaultPolicy = userAccessPolicy;
+    options.FallbackPolicy = userAccessPolicy;
+
+    options.AddPolicy(AuthorizationPolicies.UserAccess, userAccessPolicy);
+
+    options.AddPolicy(AuthorizationPolicies.AdminAccess,
+        policy => policy.RequireAuthenticatedUser()
+            .RequireRole(ApplicationRoles.Admin));
+});
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("DevelopmentCors", policy =>
+        {
+            policy.AllowAnyOrigin()
+                .AllowAnyMethod()
+                .AllowAnyHeader();
+        });
+    });
+}
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -148,10 +184,13 @@ if (app.Environment.IsDevelopment())
         await DevelopmentUserSeeder.SeedAsync(app.Services, devPassword);
     }
 
+    app.UseCors("DevelopmentCors");
+
     app.UseSwagger();
     app.UseSwaggerUI();
 
     app.MapGet("/", () => Results.Redirect("/swagger"))
+        .AllowAnonymous()
         .ExcludeFromDescription();
 }
 
