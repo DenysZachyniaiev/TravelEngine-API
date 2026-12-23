@@ -33,8 +33,7 @@ internal sealed partial class SessionCleanupService(
     {
         await using var scope = scopeFactory.CreateAsyncScope();
 
-        var dbContext = scope.ServiceProvider
-            .GetRequiredService<TravelEngineDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<TravelEngineDbContext>();
 
         var utcNow = DateTime.UtcNow;
 

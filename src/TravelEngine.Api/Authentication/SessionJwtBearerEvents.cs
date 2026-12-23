@@ -18,6 +18,7 @@ public sealed class SessionJwtBearerEvents(TravelEngineDbContext dbContext) : Jw
             || sessionId == Guid.Empty)
         {
             context.Fail("Invalid token claims.");
+
             return;
         }
 
@@ -40,6 +41,7 @@ public sealed class SessionJwtBearerEvents(TravelEngineDbContext dbContext) : Jw
             || (session.LockoutEnabled && session.LockoutEnd > new DateTimeOffset(utcNow)))
         {
             context.Fail("Invalid or inactive session.");
+
             return;
         }
 
@@ -49,6 +51,7 @@ public sealed class SessionJwtBearerEvents(TravelEngineDbContext dbContext) : Jw
         if (role is null)
         {
             context.Fail("Invalid user role.");
+
             return;
         }
 

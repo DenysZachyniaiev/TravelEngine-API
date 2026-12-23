@@ -7,8 +7,7 @@ public sealed class UserDeletionService(TravelEngineDbContext dbContext)
 {
     public async Task<bool> DeleteAsync(Guid userId, CancellationToken cancellationToken)
     {
-        await using var transaction = await dbContext.Database
-            .BeginTransactionAsync(cancellationToken);
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         var userIds = await dbContext.Database
             .SqlQuery<Guid>($"""

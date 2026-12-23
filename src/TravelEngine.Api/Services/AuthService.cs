@@ -22,7 +22,6 @@ public sealed class AuthService(
         CancellationToken cancellationToken)
     {
         var email = request.Email?.Trim();
-        var displayName = request.DisplayName?.Trim();
         var password = request.Password;
 
         var errors = new Dictionary<string, string[]>();
@@ -32,11 +31,7 @@ public sealed class AuthService(
             errors["email"] = ["A valid email address is required."];
         }
 
-        if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 100
-            || request.DisplayName!.Any(char.IsControl))
-        {
-            errors["displayName"] = ["Display name must contain between 1 and 100 valid characters."];
-        }
+        var displayName = DisplayNameValidation.ValidateAndNormalize(request.DisplayName, errors);
 
         if (string.IsNullOrWhiteSpace(password) || password.Length is < 12 or > 128)
         {
@@ -66,12 +61,11 @@ public sealed class AuthService(
         {
             result = await userManager.CreateAsync(user, password!);
         }
-        catch (DbUpdateException exception) when (
-            exception.InnerException is PostgresException
-            {
-                SqlState: PostgresErrorCodes.UniqueViolation,
-                ConstraintName: "EmailIndex" or "UserNameIndex"
-            })
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "EmailIndex" or "UserNameIndex"
+        })
         {
             return null;
         }
@@ -105,7 +99,8 @@ public sealed class AuthService(
             .GroupBy(error => error.Code)
             .ToDictionary(
                 group => group.Key,
-                group => group.Select(error => error.Description).ToArray());
+                group => group.Select(
+                    error => error.Description).ToArray());
     }
 
     public async Task<(LoginResponse? Response, Dictionary<string, string[]>? Errors)> LoginAsync(
@@ -134,8 +129,7 @@ public sealed class AuthService(
 
         var normalizedEmail = userManager.NormalizeEmail(email!);
 
-        await using var transaction = await dbContext.Database
-            .BeginTransactionAsync(cancellationToken);
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         var users = await dbContext.Users
             .FromSql($"""

@@ -46,6 +46,11 @@ public sealed class Place
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
+        if (name.Contains('\0'))
+        {
+            throw new ArgumentException("Place name cannot contain a NUL character.", nameof(name));
+        }
+
         name = name.Trim();
 
         if (name.Length > 200)

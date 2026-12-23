@@ -70,9 +70,7 @@ public sealed class TripSegment
         InvalidateRouteData();
     }
 
-    internal void SetRouteData(
-        double distanceMeters,
-        string? routeGeometry = null)
+    internal void SetRouteData(double distanceMeters, string? routeGeometry = null)
     {
         if (!double.IsFinite(distanceMeters) || distanceMeters < 0)
         {
