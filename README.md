@@ -1,28 +1,28 @@
 # TravelEngine API
 
-REST API do dokumentowania podróży.
+REST API for documenting trips.
 
-## Wymagania
+## Requirements
 
 - .NET 10 SDK
-- Docker z Docker Compose
+- Docker with Docker Compose
 
-## Uruchomienie lokalne
+## Local setup
 
-### 1. Konfiguracja
+### 1. Configuration
 
-W katalogu głównym repozytorium utwórz plik `.env`:
+Create a `.env` file in the repository root:
 
 ```dotenv
 POSTGRES_DB=travelengine
 POSTGRES_USER=travelengine
 POSTGRES_PASSWORD=travelengine
 ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=5435;Database=travelengine;Username=travelengine;Password=travelengine"
-Jwt__SigningKey=<wygenerowany_klucz>
+Jwt__SigningKey=<generated_key>
 DevUser__Password=TravelEngineDev123!
 ```
 
-Wygeneruj klucz JWT i wstaw go jako wartość `Jwt__SigningKey`.
+Generate a JWT signing key and set it as the value of `Jwt__SigningKey`.
 
 **Windows (PowerShell):**
 
@@ -40,7 +40,7 @@ $rng.Dispose()
 openssl rand -base64 32
 ```
 
-### 2. Baza danych
+### 2. Database
 
 ```bash
 docker compose up -d
@@ -48,7 +48,7 @@ dotnet tool restore
 dotnet ef database update --project src/TravelEngine.Infrastructure --startup-project src/TravelEngine.Api
 ```
 
-### 3. Uruchomienie API
+### 3. Run the API
 
 ```bash
 dotnet run --project src/TravelEngine.Api
@@ -56,19 +56,19 @@ dotnet run --project src/TravelEngine.Api
 
 Swagger: https://localhost:7000/swagger
 
-W razie problemów z certyfikatem HTTPS:
+If you encounter HTTPS certificate issues:
 
 ```bash
 dotnet dev-certs https --trust
 ```
 
-## Konta testowe
+## Test accounts
 
-| E-mail | Hasło | Rola |
+| Email | Password | Role |
 |---|---|---|
 | user@example.com | TravelEngineDev123! | User |
 | admin@example.com | TravelEngineDev123! | Admin |
 
-Konta są tworzone automatycznie przy uruchomieniu API w środowisku Development.
+Accounts are created automatically when the API starts in the Development environment.
 
-Podane dane służą wyłącznie do lokalnego developmentu.
+These credentials are for local development only.
