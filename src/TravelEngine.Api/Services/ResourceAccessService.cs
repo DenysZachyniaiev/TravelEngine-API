@@ -4,9 +4,7 @@ using TravelEngine.Infrastructure.Persistence;
 
 namespace TravelEngine.Api.Services;
 
-public sealed class ResourceAccessService(
-    TravelEngineDbContext dbContext,
-    CurrentUserService currentUser)
+public sealed class ResourceAccessService(TravelEngineDbContext dbContext, CurrentUserService currentUser)
 {
     public IQueryable<ApplicationUser> ReadableProfiles()
     {

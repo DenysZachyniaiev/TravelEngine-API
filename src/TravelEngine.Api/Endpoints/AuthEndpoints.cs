@@ -9,8 +9,7 @@ public static class AuthEndpoints
 {
     public static RouteGroupBuilder MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/api/auth")
-            .WithTags("Authentication");
+        var group = endpoints.MapGroup("/api/auth").WithTags("Authentication");
 
         group.MapPost("/register", RegisterAsync)
             .AllowAnonymous()

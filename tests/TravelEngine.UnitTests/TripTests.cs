@@ -271,6 +271,56 @@ public sealed class TripTests
         Assert.Null(trip.UpdatedAtUtc);
     }
 
+    [Theory]
+    [InlineData("Trip\0name", null, "name")]
+    [InlineData("Trip name", "Line\0two", "description")]
+    public void ConstructorRejectsNulInDetails(string name, string? description, string expectedParameter)
+    {
+        var startDate = new DateOnly(2026, 12, 1);
+        var endDate = new DateOnly(2026, 12, 5);
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => new Trip(Guid.NewGuid(), name, description, startDate, endDate, CreatedAt));
+
+        Assert.Equal(expectedParameter, exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData("Trip\0name", null, "name")]
+    [InlineData("New name", "Line\0two", "description")]
+    public void UpdateDetailsRejectsNulAndPreservesOriginalState(
+        string name,
+        string? description,
+        string expectedParameter)
+    {
+        var trip = CreateTrip();
+        var originalStamp = trip.ConcurrencyStamp;
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => trip.UpdateDetails(name, description, trip.StartDate, trip.EndDate, UpdatedAt));
+
+        Assert.Equal(expectedParameter, exception.ParamName);
+        Assert.Equal("Test trip", trip.Name);
+        Assert.Null(trip.Description);
+        Assert.Null(trip.UpdatedAtUtc);
+        Assert.Equal(originalStamp, trip.ConcurrencyStamp);
+    }
+
+    [Fact]
+    public void ConstructorAndUpdateDetailsPreserveDescriptionLineBreaks()
+    {
+        var startDate = new DateOnly(2026, 12, 1);
+        var endDate = new DateOnly(2026, 12, 5);
+        var trip = new Trip(Guid.NewGuid(), "Trip",
+            "First\nSecond", startDate, endDate, CreatedAt);
+
+        Assert.Equal("First\nSecond", trip.Description);
+
+        trip.UpdateDetails(trip.Name, "Third\r\nFourth", startDate, endDate, UpdatedAt);
+
+        Assert.Equal("Third\r\nFourth", trip.Description);
+    }
+
     private static Trip CreateTrip()
     {
         return new Trip(

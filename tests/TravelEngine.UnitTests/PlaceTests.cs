@@ -25,4 +25,24 @@ public sealed class PlaceTests
 
         Assert.Equal(expectedParameter, exception.ParamName);
     }
+
+    [Fact]
+    public void ConstructorRejectsNulInName()
+    {
+        var exception = Assert.Throws<ArgumentException>(
+            () => new Place(Guid.NewGuid(), "First\0place", 51, 16));
+
+        Assert.Equal("name", exception.ParamName);
+    }
+
+    [Fact]
+    public void RenameRejectsNulAndPreservesOriginalName()
+    {
+        var place = new Place(Guid.NewGuid(), "Original", 51, 16);
+
+        var exception = Assert.Throws<ArgumentException>(() => place.Rename("New\0name"));
+
+        Assert.Equal("name", exception.ParamName);
+        Assert.Equal("Original", place.Name);
+    }
 }

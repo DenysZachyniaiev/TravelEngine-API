@@ -23,13 +23,7 @@ public sealed class Trip
 
     private Trip() { }
 
-    public Trip(
-        Guid userId,
-        string name,
-        string? description,
-        DateOnly startDate,
-        DateOnly endDate,
-        DateTime utcNow)
+    public Trip(Guid userId, string name, string? description, DateOnly startDate, DateOnly endDate, DateTime utcNow)
     {
         if (userId == Guid.Empty)
         {
@@ -46,12 +40,7 @@ public sealed class Trip
         SetDetails(name, description, startDate, endDate);
     }
 
-    public void UpdateDetails(
-        string name,
-        string? description,
-        DateOnly startDate,
-        DateOnly endDate,
-        DateTime utcNow)
+    public void UpdateDetails(string name, string? description, DateOnly startDate, DateOnly endDate, DateTime utcNow)
     {
         EnsureUtc(utcNow);
 
@@ -66,10 +55,7 @@ public sealed class Trip
         return InsertPoint(place, _points.Count, utcNow);
     }
 
-    public TripPoint InsertPoint(
-        Place place,
-        int order,
-        DateTime utcNow)
+    public TripPoint InsertPoint(Place place, int order, DateTime utcNow)
     {
         EnsureUtc(utcNow);
         EnsurePlaceOwnership(place);
@@ -105,10 +91,7 @@ public sealed class Trip
         Touch(utcNow);
     }
 
-    public void MovePoint(
-        Guid pointId,
-        int newOrder,
-        DateTime utcNow)
+    public void MovePoint(Guid pointId, int newOrder, DateTime utcNow)
     {
         EnsureUtc(utcNow);
 
@@ -132,10 +115,7 @@ public sealed class Trip
         Touch(utcNow);
     }
 
-    public void ChangePointPlace(
-        Guid pointId,
-        Place place,
-        DateTime utcNow)
+    public void ChangePointPlace(Guid pointId, Place place, DateTime utcNow)
     {
         EnsureUtc(utcNow);
         EnsurePlaceOwnership(place);
@@ -153,11 +133,7 @@ public sealed class Trip
         Touch(utcNow);
     }
 
-    public TripSegment AddSegment(
-        Guid startPointId,
-        Guid endPointId,
-        TransportType transportType,
-        DateTime utcNow)
+    public TripSegment AddSegment(Guid startPointId, Guid endPointId, TransportType transportType, DateTime utcNow)
     {
         EnsureUtc(utcNow);
 
@@ -189,10 +165,7 @@ public sealed class Trip
         Touch(utcNow);
     }
 
-    public void ChangeSegmentTransportType(
-        Guid segmentId,
-        TransportType transportType,
-        DateTime utcNow)
+    public void ChangeSegmentTransportType(Guid segmentId, TransportType transportType, DateTime utcNow)
     {
         EnsureUtc(utcNow);
 
@@ -208,11 +181,7 @@ public sealed class Trip
         Touch(utcNow);
     }
 
-    public void SetSegmentRouteData(
-        Guid segmentId,
-        double distanceMeters,
-        string? routeGeometry,
-        DateTime utcNow)
+    public void SetSegmentRouteData(Guid segmentId, double distanceMeters, string? routeGeometry, DateTime utcNow)
     {
         EnsureUtc(utcNow);
 
@@ -229,13 +198,19 @@ public sealed class Trip
         Touch(utcNow);
     }
 
-    private bool SetDetails(
-        string name,
-        string? description,
-        DateOnly startDate,
-        DateOnly endDate)
+    private bool SetDetails(string name, string? description, DateOnly startDate, DateOnly endDate)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        if (name.Contains('\0'))
+        {
+            throw new ArgumentException("Trip name cannot contain a NUL character.", nameof(name));
+        }
+
+        if (description?.Contains('\0') == true)
+        {
+            throw new ArgumentException("Trip description cannot contain a NUL character.", nameof(description));
+        }
 
         name = name.Trim();
         description = string.IsNullOrWhiteSpace(description)
